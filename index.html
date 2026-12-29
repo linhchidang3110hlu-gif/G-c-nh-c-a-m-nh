@@ -246,6 +246,7 @@ main button.hnew{display:flex;flex-direction:column;align-items:center;justify-c
 main button.hdel.armed{background:#b3364f;border-color:#b3364f;color:#fff;font-weight:700}#vb .goal em.armed{background:#8d1030;scale:1.4}
 .toast{position:fixed;left:50%;bottom:28px;translate:-50% 0;z-index:200;background:#b3364f;color:#fff;padding:12px 22px;border-radius:30px;font-weight:700;box-shadow:0 8px 24px #0005;white-space:nowrap}
 #uiSnd{position:fixed;right:18px;bottom:18px;z-index:150;width:48px;height:48px;border-radius:50%;border:3px solid #fff;background:var(--soft);font-size:21px;box-shadow:0 6px 18px #0003;padding:0}
+#mp iframe.nct{aspect-ratio:auto;height:300px;background:#fff}
 </style></head><body>
 <aside><div id="side"></div>
 <div class="sec"><div class="row"><button id="exp"></button><button id="impB"></button><input id="imp" type="file" accept=".json" hidden></div><div id="warn" class="muted" style="color:#b00"></div></div></aside>
@@ -260,7 +261,7 @@ main button.hdel.armed{background:#b3364f;border-color:#b3364f;color:#fff;font-w
 <label><span data-m="4"></span><select id="sleep"><option value="0"></option><option value="15"></option><option value="25"></option><option value="50"></option><option value="90"></option></select></label>
 <div id="mix"></div></div>
 <div class="lib"><p data-m="2"></p><h4 data-m="7"></h4><div id="scenes"></div><h4 data-m="8"></h4><div id="tracks"></div>
-<h4>YouTube</h4><div class="yt"><input id="yt" placeholder="https://youtu.be/…"><button id="play">▶ YouTube</button></div><div id="ytBox"></div></div></section>
+<h4>YouTube · NhacCuaTui</h4><div class="yt"><input id="yt" placeholder="Link YouTube / NhacCuaTui…"><button id="play">▶ Play</button></div><div id="ytBox"></div></div></section>
 <div class="over" id="over" hidden></div>
 <script>const KEY='cutelife.v1';
 const L={
@@ -768,9 +769,20 @@ let last=0;document.addEventListener('pointermove',e=>{const x=cur();if(!x||e.po
 const b=document.createElement('button');b.id='uiSnd';const paint=()=>b.textContent=muted?'🔇':'🔊';paint();b.title='Âm thanh hiệu ứng';
 b.onclick=()=>{muted=!muted;try{localStorage.setItem('uiMute',muted?'1':'0')}catch(e){}paint();if(!muted)notes([784,1047],.08)};document.body.append(b);
 })();
+// NhacCuaTui: nhận link bài hát, playlist hoặc mã nhúng
+function playNct(text){
+  const u=(text.match(/https?:\/\/(?:www\.)?nhaccuatui\.com\/[^\s"'<>]+/i)||[])[0];if(!u)return false;
+  const p=new URL(u).pathname;let src='',m;
+  if(/^\/(mh|lh|vh)\//.test(p))src=p; // đã là link nhúng
+  else if(m=p.match(/^\/(bai-hat|song|playlist|video)\/(?:[^\/]*\.)?([\w-]{8,20})(?:\.html)?\/?$/))src=`/${m[1]==='playlist'?'lh':m[1]==='video'?'vh':'mh'}/normal/${m[2]}`;
+  const L2=['Mở trên NhacCuaTui','Open on NhacCuaTui','在 NhacCuaTui 打开'][LI()];
+  $('#ytBox').innerHTML=(src?`<iframe class="nct" allow="autoplay; encrypted-media" src="https://www.nhaccuatui.com${encodeURI(src)}"></iframe>`:'')+`<a target="_blank" rel="noopener" href="${encodeURI(u)}">♫ ${L2}</a>`;
+  return true;
+}
 $('#play').onclick=()=>{
+  if(playNct($('#yt').value.trim()))return;
   const m=$('#yt').value.trim().match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})/);
-  if(!m)return alert(T().badYt);
+  if(!m)return alert(['Hãy dán link YouTube hoặc NhacCuaTui','Paste a YouTube or NhacCuaTui link','请粘贴 YouTube 或 NhacCuaTui 链接'][LI()]);
   $('#ytBox').innerHTML=`${location.protocol==='file:'?'':`<iframe allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1"></iframe>`}<a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${m[1]}">${T().openYt}</a>`;
 };
 $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=`sao luu ${now()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
