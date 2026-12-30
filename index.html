@@ -214,6 +214,24 @@ main button.hdel.armed{background:#b3364f;border-color:#b3364f;color:#fff;font-w
 .toast{position:fixed;left:50%;bottom:28px;translate:-50% 0;z-index:200;background:#b3364f;color:#fff;padding:12px 22px;border-radius:30px;font-weight:700;box-shadow:0 8px 24px #0005;white-space:nowrap}
 #uiSnd{position:fixed;right:18px;bottom:18px;z-index:150;width:48px;height:48px;border-radius:50%;border:3px solid #fff;background:var(--soft);font-size:21px;box-shadow:0 6px 18px #0003;padding:0}
 #mp iframe.nct{aspect-ratio:auto;height:300px;background:#fff}
+#wow{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;overflow:hidden;cursor:pointer;clip-path:circle(150% at 50% 50%);background:linear-gradient(135deg,var(--ink),var(--mid),var(--soft),var(--mid),var(--ink)) 0 0/300% 300%;animation:flow 4s linear infinite}
+.wfan{display:flex;justify-content:center}.wpic{width:min(20vw,180px);aspect-ratio:592/840;margin:0 -8px;border:7px solid #fff;border-bottom-width:24px;box-shadow:0 18px 40px #0006;background:var(--scene) 0 0/400% 100%}
+.wtitle{font-family:'Dancing Script',cursive;font-size:clamp(34px,7vw,84px);color:#fff;text-shadow:0 4px 18px #0006;white-space:nowrap}.wtitle span{display:inline-block}
+.whi{color:#fff;font-weight:700;font-size:19px;text-shadow:0 2px 8px #0008}
+.wbit{position:fixed;z-index:310;pointer-events:none;line-height:1;color:#fff;text-shadow:0 0 12px var(--ink)}
+body::after{z-index:-2!important}
+.aurora{position:fixed;z-index:-1;pointer-events:none;width:52vw;height:52vw;border-radius:50%;filter:blur(70px);opacity:.55;animation:drift 14s ease-in-out infinite alternate}
+.aurora.a0{left:10%;top:-20%;background:var(--mid)}.aurora.a1{right:-15%;top:30%;background:#ffc9de;animation-delay:-5s}.aurora.a2{left:25%;bottom:-30%;background:#ffe6a8;animation-delay:-9s}
+.wfly{position:fixed;left:0;top:0;z-index:6;pointer-events:none;font-size:30px}.flap{animation:flap .28s ease-in-out infinite alternate}
+.comet{position:fixed;z-index:6;pointer-events:none;width:120px;height:3px;border-radius:3px;background:linear-gradient(90deg,#fff,var(--mid),transparent);box-shadow:0 0 12px 2px #fff}
+:root[data-tab="5"] .aurora,:root[data-tab="5"] .wfly,:root[data-tab="5"] .comet{display:none}
+#pol i{cursor:pointer}
+:root[data-tab="0"] main h1{background:linear-gradient(90deg,var(--ink),#e0669a,#e9a23b,#7a6ff0,var(--ink)) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite}
+:root[data-tab="0"] main h1::before,:root[data-tab="0"] main h1::after{color:var(--ink)}
+:root[data-tab="0"] main .card{background-image:linear-gradient(115deg,transparent 40%,#fff 50%,transparent 60%);background-size:250% 100%;background-repeat:no-repeat;animation:shine 6s ease-in-out infinite}
+@keyframes flow{to{background-position:-300% 0}}@keyframes drift{to{translate:14vw 12vh;scale:1.25}}@keyframes flap{to{scale:.35 1}}
+@keyframes shine{0%,60%{background-position:150% 0}100%{background-position:-60% 0}}
+:root:not([data-tab="0"]) :is(.aurora,.wfly,.comet,#amb){display:none}:root:not([data-tab="0"]) #pol i{cursor:default}
 </style></head><body>
 <aside><div id="side"></div>
 <div class="sec"><div class="row"><button id="exp"></button><button id="impB"></button><input id="imp" type="file" accept=".json" hidden></div><div id="warn" class="muted" style="color:#b00"></div></div></aside>
@@ -675,7 +693,7 @@ function enter(){
   document.querySelectorAll('#pol i').forEach((p,i)=>p.animate([{opacity:0,translate:'0 -160px',rotate:'25deg'},{opacity:1,translate:'0 0',rotate:'0deg'}],{duration:800,delay:i*130,easing:'cubic-bezier(.2,1.4,.4,1)',fill:'backwards'}));
 }
 let cur=null;
-function sync(){const t=root.dataset.tab,key=t+'/'+root.dataset.m;if(key===cur||t===undefined)return;cur=key;ambient(+t);if(+t<5){enter();if(t==='3')rain('🪙',18)}}
+function sync(){const t=root.dataset.tab,key=t+'/'+root.dataset.m;if(key===cur||t===undefined)return;cur=key;ambient(+t);if(+t<5){enter();}}
 new MutationObserver(sync).observe(main,{childList:true});sync();
 // phản hồi khi bấm
 let px=0,py=0;
@@ -718,14 +736,14 @@ function firework(x,y){const hue=rnd(0,360);for(let i=0;i<28;i++){const a=i/28*6
 // tiêu đề nhảy nhẹ
 function hello(){const h=document.querySelector(root.dataset.tab==='6'?'#vb .vh':'main h1');h?.animate([{scale:.7,rotate:'-4deg'},{scale:1.12,rotate:'3deg'},{scale:1,rotate:'0deg'}],{duration:700,easing:'ease-out'})}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.a==='tab'){const v=b.dataset.v,x=T[v];if(!x)return;x.in();setTimeout(()=>{shower(x.e);hello();if(v==='6')[0,350,700].forEach((d,i)=>setTimeout(()=>firework(rnd(360,innerWidth-120),rnd(100,innerHeight*.5)),d))},60);return}
+  if(b.dataset.a==='tab'){const v=b.dataset.v,x=T[v];if(!x)return;x.in();setTimeout(()=>{if(v==='0')shower(x.e);hello()},60);return}
   if(b.id==='uiSnd'||b.closest('#mp')||b.closest('.cutter'))return;
   if(b.dataset.g){const g=b.dataset.g,x=e.clientX,y=e.clientY;setTimeout(()=>{if(document.querySelector(`#vb [data-g="${g}"]`)?.classList.contains('done')){win();firework(x,y);setTimeout(()=>firework(x+rnd(-160,160),y-rnd(60,160)),300)}else cur()?.tap()},0);return}
   cur()?.tap()},true);
 document.addEventListener('change',e=>{if(e.target.type==='checkbox'&&e.target.checked&&cur())win()},true);
 document.addEventListener('submit',()=>{if(!cur())return;root.dataset.tab==='3'?[0,.08,.16,.24].forEach((t,i)=>tone(1568+i*200,t,.2,.06,'square')):notes([659,988],.09,'triangle',.12)},true);
 // vệt sáng theo con trỏ
-let last=0;document.addEventListener('pointermove',e=>{const x=cur();if(!x||e.pointerType==='touch'||performance.now()-last<90||e.target.closest('.cutter,input,textarea,select'))return;last=performance.now();
+let last=0;document.addEventListener('pointermove',e=>{const x=cur();if(!x||root.dataset.tab!=='0'||e.pointerType==='touch'||performance.now()-last<90||e.target.closest('.cutter,input,textarea,select'))return;last=performance.now();
   fly(x.e[(Math.random()*x.e.length)|0],e.clientX+10,e.clientY+10,rnd(10,16),[{transform:'translate(0,0)',opacity:.85},{transform:`translate(${rnd(-20,20)}px,${rnd(20,44)}px) rotate(${rnd(-90,90)}deg) scale(.3)`,opacity:0}],{duration:750})});
 // nút tắt/bật âm hiệu ứng
 const b=document.createElement('button');b.id='uiSnd';const paint=()=>b.textContent=muted?'🔇':'🔊';paint();b.title='Âm thanh hiệu ứng';
@@ -741,6 +759,52 @@ function playNct(text){
   $('#ytBox').innerHTML=(src?`<iframe class="nct" allow="autoplay; encrypted-media" src="https://www.nhaccuatui.com${encodeURI(src)}"></iframe>`:'')+`<a target="_blank" rel="noopener" href="${encodeURI(u)}">♫ ${L2}</a>`;
   return true;
 }
+// màn mở đầu và chuyển động bay bổng
+(function(){
+const root=document.documentElement,rnd=(a,b)=>a+Math.random()*(b-a),ease='cubic-bezier(.2,1.35,.35,1)';
+const el=(c,txt='',parent=document.body)=>{const e=document.createElement('div');e.className=c;e.textContent=txt;parent.append(e);return e};
+const motif=()=>getComputedStyle(root).getPropertyValue('--motif').replace(/["' ]/g,'')||'✿';
+const onPage=()=>root.dataset.tab!=='5';
+function spray(x,y,n=40,power=380){const set=['✨',motif(),'⭐','💖',motif()];for(let i=0;i<n;i++){const e=el('wbit',set[i%set.length]),a=rnd(0,6.283),r=rnd(80,power);e.style.cssText=`left:${x}px;top:${y}px;font-size:${rnd(16,36)}px`;
+  e.animate([{transform:'translate(-50%,-50%) scale(0)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px) scale(1.3) rotate(${rnd(-200,200)}deg)`,opacity:1,offset:.6},{transform:`translate(${Math.cos(a)*r*1.15}px,${Math.sin(a)*r+160}px) scale(.4)`,opacity:0}],{duration:rnd(1300,2200),easing:'ease-out'}).onfinish=()=>e.remove()}}
+// màn chào: 4 bức ảnh bay vào, chữ rơi từng nét, rồi mở ra theo vòng tròn
+function intro(){
+  if(document.querySelector('#wow'))return;const o=el('');o.id='wow';
+  const h=new Date().getHours(),L=({vi:0,en:1,zh:2})[S.lang]??0,hi=[['Chào buổi sáng','Good morning','早上好'],['Chào buổi chiều','Good afternoon','下午好'],['Chào buổi tối','Good evening','晚上好']][h<12?0:h<18?1:2][L];
+  const fan=el('wfan','',o);[0,1,2,3].forEach(i=>{const p=el('wpic','',fan);p.style.backgroundPosition=['0%','33.33%','66.67%','100%'][i]+' 0';
+    p.animate([{translate:`${i<2?-80:80}vw ${i%3?70:-70}vh`,rotate:`${i<2?-540:540}deg`,scale:2},{translate:'0 0',rotate:`${(i-1.5)*9}deg`,scale:1}],{duration:1100,delay:i*170,easing:ease,fill:'both'})});
+  const title=el('wtitle','',o);[...'Góc nhỏ của mình'.normalize('NFC')].forEach((c,i)=>{const s=document.createElement('span');s.textContent=c===' '?'\u00a0':c;title.append(s);
+    s.animate([{translate:'0 -120px',rotate:'60deg',opacity:0,scale:2.5},{translate:'0 0',rotate:'0deg',opacity:1,scale:1}],{duration:700,delay:900+i*65,easing:ease,fill:'both'})});
+  el('whi',hi+' '+motif(),o).animate([{opacity:0,letterSpacing:'14px'},{opacity:1,letterSpacing:'2px'}],{duration:900,delay:1900,fill:'both'});
+  const t1=setTimeout(()=>spray(innerWidth/2,innerHeight*.45,60,520),1150);let done=false;
+  const open=()=>{if(done)return;done=true;clearTimeout(t1);clearTimeout(t2);
+    o.animate([{clipPath:'circle(150% at 50% 50%)'},{clipPath:'circle(0% at 50% 50%)'}],{duration:800,easing:'cubic-bezier(.7,0,.3,1)',fill:'forwards'}).onfinish=()=>{o.remove();party()}};
+  const t2=setTimeout(open,3400);o.onclick=open;
+}
+function party(){
+  document.querySelectorAll('#pol i').forEach((p,i)=>p.animate([{transform:'perspective(900px) rotateY(-540deg) scale(.2)',opacity:0},{transform:'perspective(900px) rotateY(0deg) scale(1.15)',opacity:1,offset:.8},{transform:'perspective(900px) rotateY(0deg) scale(1)'}],{duration:1300,delay:i*180,easing:'ease-out'}));
+  [[.3,.25],[.75,.2],[.55,.6]].forEach(([x,y],i)=>setTimeout(()=>spray(innerWidth*x,innerHeight*y,30,240),i*300));
+}
+// dải màu cực quang trôi phía sau
+for(let i=0;i<3;i++)el('aurora a'+i);
+// bướm và sao băng
+function butterfly(){const b=el('wfly'),y=rnd(innerHeight*.1,innerHeight*.8),dir=Math.random()<.5?1:-1,x0=dir>0?-60:innerWidth+60;const w=el('',['🦋',motif(),'🕊️'][Math.random()*3|0],b);w.className='flap';
+  const pts=[0,1,2,3,4,5].map(i=>({transform:`translate(${x0+dir*(innerWidth+120)*i/5}px,${y+Math.sin(i*1.9)*90}px) rotate(${Math.cos(i*1.9)*18}deg)`}));b.animate(pts,{duration:rnd(8000,12000),easing:'linear'}).onfinish=()=>b.remove()}
+function comet(){const c=el('comet');c.style.left=rnd(35,95)+'%';c.style.top=rnd(0,35)+'%';c.animate([{transform:'rotate(-35deg) translateX(0)',opacity:0},{opacity:1,offset:.2},{transform:'rotate(-35deg) translateX(-520px)',opacity:0}],{duration:1100,easing:'ease-in'}).onfinish=()=>c.remove()}
+setInterval(()=>{if(!document.hidden&&onPage()&&document.querySelectorAll('.wfly').length<3)butterfly()},3800);
+setInterval(()=>{if(!document.hidden&&onPage())comet()},2600);
+// ảnh polaroid trôi theo chuột, bấm vào để phóng to
+document.addEventListener('pointermove',e=>{if(root.dataset.tab!=='0'){document.querySelectorAll('#pol i').forEach(p=>p.style.translate='');return}const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;document.querySelectorAll('#pol i').forEach((p,i)=>p.style.translate=`${x*(i%2?-28:28)}px ${y*(i%2?18:-18)}px`)});
+document.querySelector('#pol').addEventListener('click',e=>{const p=e.target.closest('i');if(!p||root.dataset.tab!=='0')return;spray(e.clientX,e.clientY,28,220);
+  p.animate([{rotate:'0deg',scale:1},{rotate:'360deg',scale:1.45,offset:.5},{rotate:'720deg',scale:1}],{duration:1100,easing:'ease-in-out'})});
+// thẻ ở Tổng quan nghiêng 3D theo chuột
+const main=document.querySelector('main');
+main.addEventListener('pointermove',e=>{const c=e.target.closest('.card');if(!c||root.dataset.tab!=='0'||e.pointerType==='touch')return;const r=c.getBoundingClientRect();
+  c.style.transform=`perspective(900px) rotateX(${(.5-(e.clientY-r.top)/r.height)*7}deg) rotateY(${((e.clientX-r.left)/r.width-.5)*7}deg)`});
+main.addEventListener('pointerout',e=>{const c=e.target.closest('.card');if(c&&!c.contains(e.relatedTarget))c.style.transform=''});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a="tab"]');if(!b)return;if(b.dataset.v==='0'&&root.dataset.tab!=='0')setTimeout(intro,0);},true);
+setTimeout(()=>{if(tab===0)intro()},0);
+})();
 $('#play').onclick=()=>{
   if(playNct($('#yt').value.trim()))return;
   const m=$('#yt').value.trim().match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})/);
